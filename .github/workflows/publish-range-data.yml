@@ -2,10 +2,11 @@ name: Publish range data
 
 # Range data is never committed. This job fetches every provider feed, packs the lookup
 # tables, and attaches them to a dated release, which is what IPRangeData.useRelease()
-# downloads. Azure publishes weekly, so weekly is as often as this is worth running.
+# downloads. Runs monthly (on the 1st) to keep the release list short;
+# trigger it by hand when fresher data is needed.
 on:
   schedule:
-    - cron: '17 3 * * 1'
+    - cron: '17 3 1 * *'
   workflow_dispatch:
 
 permissions:
@@ -13,8 +14,8 @@ permissions:
 
 jobs:
   publish:
-    # Pinned: ubuntu-latest migrates to Ubuntu 26 in October 2026, and an unattended weekly
-    # job is the worst place to discover a runner image change.
+    # Pinned: ubuntu-latest migrates to Ubuntu 26 in October 2026, and an unattended
+    # monthly job is the worst place to discover a runner image change.
     runs-on: ubuntu-24.04
 
     steps:

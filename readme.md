@@ -4,7 +4,7 @@ Detect whether an IP address belongs to a major cloud provider, with no API call
 
 This library turns the IP range lists published by each cloud provider into a compact binary lookup table, so your application can answer *"is this a cloud server IP?"* with a local binary search.
 
-**The range data does not live in this repository and does not ship in the jar.** It is built weekly by CI from the providers' own feeds and published as release assets. Your server downloads it once into a local cache and uses that copy from then on — so the data on your machine is yours, and it stays current without a library upgrade.
+**The range data does not live in this repository and does not ship in the jar.** It is built monthly by CI from the providers' own feeds and published as release assets. Your server downloads it once into a local cache and uses that copy from then on — so the data on your machine is yours, and it stays current without a library upgrade.
 
 > Both **IPv4 and IPv6** are supported.
 
@@ -162,7 +162,7 @@ class Test {
 
 ## How It Works
 
-1. Weekly, a GitHub Actions job fetches each provider's published range document and parses it into region-grouped CIDR blocks. Nothing is committed — the parsed JSON is a build artifact. Azure is the one provider with no stable feed URL, so its link is scraped from the download page; the scrape only accepts a `download.microsoft.com` URL and rejects a document older than 45 days, since a page stuck on an old link would otherwise republish stale ranges without any count changing enough to notice.
+1. Monthly (or on manual dispatch), a GitHub Actions job fetches each provider's published range document and parses it into region-grouped CIDR blocks. Nothing is committed — the parsed JSON is a build artifact. Azure is the one provider with no stable feed URL, so its link is scraped from the download page; the scrape only accepts a `download.microsoft.com` URL and rejects a document older than 45 days, since a page stuck on an old link would otherwise republish stale ranges without any count changing enough to notice.
 2. The same job packs each provider into `<provider>.bin`: a sorted table of network addresses plus prefix lengths. End addresses are implied by the prefix length, and IPv4 blocks are stored in four bytes. A provider whose block count collapses fails the job instead of being published, since that is what a truncated upstream feed looks like.
 3. The tables and a `version.json` naming their SHA-256 digests are attached to a dated release.
 4. `IPRangeData.useRelease()` downloads them into a cache directory, verifying each digest, and writes them into place atomically. Later starts re-fetch only `version.json`.
@@ -176,7 +176,7 @@ Data lives in three places, none of them this repository:
 
 | Where | What | Who writes it |
 |-------|------|---------------|
-| Release assets | `<provider>.bin`, `version.json` | CI, weekly |
+| Release assets | `<provider>.bin`, `version.json` | CI, monthly |
 | `~/.cache/server-ip-ranges/<version>/` | verified copy of the tables | `IPRangeData.useRelease()` |
 | `<dataDir>/range/<provider>/ip-range.json` | parsed feed output | `./gradlew updateRangeFiles` |
 
